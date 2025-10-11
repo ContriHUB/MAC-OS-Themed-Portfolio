@@ -1,9 +1,9 @@
 import Window from './Window'
 
 
-export default function ResumeWindow({ onClose }: { onClose: () => void }) {
+export default function ResumeWindow({ onClose, onFocus, zIndex }: { onClose: () => void; onFocus?: (id: string) => void; zIndex?: number }) {
   return (
-    <Window id="resume" title="Resume" onClose={onClose}>
+    <Window id="resume" title="Resume" onClose={onClose} onFocus={onFocus} zIndex={zIndex}>
       <div className="p-4">
 
         <iframe

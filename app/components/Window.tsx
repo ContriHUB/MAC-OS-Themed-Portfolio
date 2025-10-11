@@ -6,9 +6,11 @@ interface WindowProps {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
+  onFocus?: (id: string) => void;
+  zIndex?: number;
 }
 
-export default function Window({ children, onClose }: WindowProps) {
+export default function Window({ children, onClose, onFocus, id, zIndex }: WindowProps) {
   const [position, setPosition] = useState({ x: 50, y: 50 });
   const [size, setSize] = useState({ width: 800, height: 600 });
   const [isDragging, setIsDragging] = useState(false);
@@ -128,11 +130,13 @@ export default function Window({ children, onClose }: WindowProps) {
     <div
       ref={windowRef}
       className="absolute bg-white/25 dark:bg-black/25 backdrop-blur-xl rounded-xl shadow-2xl overflow-hidden border border-white/20 dark:border-white/10 transition-all duration-300 "
+      onMouseDown={(e) => { if (onFocus) onFocus(id); }}
       style={{
         left: `${position.x}px`,
         top: `${position.y}px`,
         width: `${size.width}px`,
         height: `${size.height}px`,
+        zIndex: zIndex || 10,
       
         transition:
           isMaximized || isMinimized
