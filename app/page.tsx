@@ -30,7 +30,7 @@ import WorkExperience from "./components/WorkExperience";
 export default function Home() {
   const [isMounted, setIsMounted] = useState(false);
 
-  const [openWindows, setOpenWindows] = useState<string[]>([]);
+  const [windowState, setWindowState] = useState({ openWindows: [] as string[], stackOrder: [] as string[] });
   const [wallpaper1, setWallpaper] = useState(wallpaper);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -40,7 +40,10 @@ export default function Home() {
     setIsMounted(true);
 
     const savedWindows = localStorage.getItem("openWindows");
-    if (savedWindows) setOpenWindows(JSON.parse(savedWindows));
+    if (savedWindows) {
+      const parsed = JSON.parse(savedWindows);
+      setWindowState({ openWindows: parsed, stackOrder: parsed });
+    }
 
     const savedWallpaper = localStorage.getItem("wallpaper");
     if (savedWallpaper) setWallpaper({ src: savedWallpaper });
@@ -48,8 +51,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!isMounted) return;
-    localStorage.setItem("openWindows", JSON.stringify(openWindows));
-  }, [openWindows, isMounted]);
+    localStorage.setItem("openWindows", JSON.stringify(windowState.openWindows));
+  }, [windowState.openWindows, isMounted]);
+
+  const bringWindowToFront = (id: string) => {
+    setWindowState((prev) => ({
+      ...prev,
+      stackOrder: [...prev.stackOrder.filter((s) => s !== id), id]
+    }));
+  };
 
   const switchWallpaper = (wallpaperSrc: string) => {
     const selectedWallpaper = wallpapers.find((wall) => wall.src === wallpaperSrc);
@@ -60,9 +70,20 @@ export default function Home() {
   };
 
   const toggleWindow = (id: string) => {
-    setOpenWindows((prev) =>
-      prev.includes(id) ? prev.filter((w) => w !== id) : [...prev, id]
-    );
+    setWindowState((prev) => {
+      const isOpen = prev.openWindows.includes(id);
+      if (isOpen) {
+        return {
+          openWindows: prev.openWindows.filter((w) => w !== id),
+          stackOrder: prev.stackOrder.filter((s) => s !== id)
+        };
+      } else {
+        return {
+          openWindows: [...prev.openWindows, id],
+          stackOrder: [...prev.stackOrder, id]
+        };
+      }
+    });
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -93,49 +114,49 @@ export default function Home() {
             <MenuBar switchWallpaper={switchWallpaper} />
             <Desktop toggleWindow={toggleWindow} />
 
-            {openWindows.includes("about") && (
-              <Window id="about" title="About Me" onClose={() => toggleWindow("about")}>
+            {windowState.openWindows.includes("about") && (
+              <Window id="about" title="About Me" onClose={() => toggleWindow("about")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("about") + 10}>
                 <ProfileCard />
               </Window>
             )}
-            {openWindows.includes("work-experience") && (
-              <Window id="work-experience" title="Work Experience" onClose={() => toggleWindow("work-experience")}>
+            {windowState.openWindows.includes("work-experience") && (
+              <Window id="work-experience" title="Work Experience" onClose={() => toggleWindow("work-experience")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("work-experience") + 10}>
                 <WorkExperience />
               </Window>
             )}
-            {openWindows.includes("projects") && (
-              <Window id="projects" title="My Projects" onClose={() => toggleWindow("projects")}>
+            {windowState.openWindows.includes("projects") && (
+              <Window id="projects" title="My Projects" onClose={() => toggleWindow("projects")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("projects") + 10}>
                 <Projects />
               </Window>
             )}
-            {openWindows.includes("contact") && (
-              <Window id="contact" title="Contact Me" onClose={() => toggleWindow("contact")}>
+            {windowState.openWindows.includes("contact") && (
+              <Window id="contact" title="Contact Me" onClose={() => toggleWindow("contact")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("contact") + 10}>
                 <ConnectWithMe />
               </Window>
             )}
-            {openWindows.includes("vscode") && (
-              <Window id="vscode" title="VS Code" onClose={() => toggleWindow("vscode")}>
+            {windowState.openWindows.includes("vscode") && (
+              <Window id="vscode" title="VS Code" onClose={() => toggleWindow("vscode")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("vscode") + 10}>
                 <VSCodeEditor />
               </Window>
             )}
-            {openWindows.includes("browser") && (
-              <Window id="browser" title="Browser" onClose={() => toggleWindow("browser")}>
+            {windowState.openWindows.includes("browser") && (
+              <Window id="browser" title="Browser" onClose={() => toggleWindow("browser")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("browser") + 10}>
                 <GeminiChat />
               </Window>
             )}
-            {openWindows.includes("terminal") && (
-              <Window id="terminal" title="Terminal" onClose={() => toggleWindow("terminal")}>
+            {windowState.openWindows.includes("terminal") && (
+              <Window id="terminal" title="Terminal" onClose={() => toggleWindow("terminal")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("terminal") + 10}>
                 <Terminal />
               </Window>
             )}
-            {openWindows.includes("music-player") && (
-              <Window id="music-player" title="Music Player" onClose={() => toggleWindow("music-player")}>
+            {windowState.openWindows.includes("music-player") && (
+              <Window id="music-player" title="Music Player" onClose={() => toggleWindow("music-player")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("music-player") + 10}>
                 <MusicPlayer />
               </Window>
             )}
-            {openWindows.includes("resume") && <ResumeWindow onClose={() => toggleWindow("resume")} />}
-            {openWindows.includes("pacman-game") && (
-              <Window id="pacman-game" title="Pac-Man Game" onClose={() => toggleWindow("pacman-game")}>
+            {windowState.openWindows.includes("resume") && <ResumeWindow onClose={() => toggleWindow("resume")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("resume") + 10} />}
+            {windowState.openWindows.includes("pacman-game") && (
+              <Window id="pacman-game" title="Pac-Man Game" onClose={() => toggleWindow("pacman-game")} onFocus={bringWindowToFront} zIndex={windowState.stackOrder.indexOf("pacman-game") + 10}>
                 <PacManGame />
               </Window>
             )}
